@@ -74,6 +74,11 @@ Rules:
   on the site is numbered or timelined.
 - **3D art** is one glass card around a native scroll-snap track, paged by two
   icon buttons; prints are `contain` at a fixed height so the row stays level.
+- **Immersive board game prototype** is a bento: one glass panel per stage —
+  idea and result across the full width, prototyping and building side by side
+  between them, one column on a phone. Inside a panel the media share a row,
+  each grown by its aspect ratio, so portrait and landscape sit level and
+  uncropped. The video loops muted, and waits for play under reduced motion.
 - The site isn't designed for print.
 
 ## The about page

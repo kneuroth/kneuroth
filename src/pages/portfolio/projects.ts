@@ -5,7 +5,8 @@ export type ProjectLink =
 
 export interface Project {
   title: string;
-  description: string;
+  /** Kelly writes these herself. Leave it out rather than drafting one. */
+  description?: string;
   /** Up to three are shown: a lead tile and the rest stacked beside it. */
   images?: string[];
   /** The heading links to the `page` if there is one, else the `site`. */
@@ -36,15 +37,14 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
-    title: '3D Art',
+    title: 'Immersive Board Game Prototype',
     featured: true,
-    description: 'A collection of 3D printed art pieces',
     images: [
-      '3d-art/bricks-thumb.JPG',
-      '3d-art/tetris-thumb.jpg',
-      '3d-art/table-top-thumb.JPG',
+      'portfolio-images/river-board-game/stood-up.jpg',
+      'portfolio-images/river-board-game/notebook.jpg',
+      'portfolio-images/river-board-game/3d-model.jpg',
     ],
-    links: [{ kind: 'page', to: '/portfolio/3d-art' }],
+    links: [{ kind: 'page', to: '/portfolio/immersive-board-game' }],
   },
   {
     title: 'Faculty Finder',
@@ -61,9 +61,18 @@ export const PROJECTS: Project[] = [
     ],
   },
   {
+    title: '3D Art',
+    description: 'A collection of 3D printed art pieces',
+    images: [
+      '3d-art/bricks-thumb.JPG',
+      '3d-art/tetris-thumb.jpg',
+      '3d-art/table-top-thumb.JPG',
+    ],
+    links: [{ kind: 'page', to: '/portfolio/3d-art' }],
+  },
+  {
     title: 'Arcade',
-    description:
-      'arcade game style sandbox collection, try paddle master!',
+    description: 'arcade game style sandbox collection, try paddle master!',
     images: [
       'portfolio-images/arcade/image1.png',
       'portfolio-images/arcade/image2.png',

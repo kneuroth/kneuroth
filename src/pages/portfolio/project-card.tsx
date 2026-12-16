@@ -41,7 +41,9 @@ export function ProjectCard({
           <h2 className="text-lg font-bold text-white">
             <ProjectTitle project={project} />
           </h2>
-          <p className="mt-1 text-white/70">{project.description}</p>
+          {project.description && (
+            <p className="mt-1 text-white/70">{project.description}</p>
+          )}
         </div>
 
         {thumbnails.length > 0 && (
@@ -97,9 +99,11 @@ export function ProjectRow({ project }: { project: Project }) {
         <h3 className="font-bold text-white">
           <ProjectTitle project={project} />
         </h3>
-        <p className="mt-0.5 line-clamp-2 text-sm text-white/70">
-          {project.description}
-        </p>
+        {project.description && (
+          <p className="mt-0.5 line-clamp-2 text-sm text-white/70">
+            {project.description}
+          </p>
+        )}
       </div>
       <ProjectLinks links={project.links} size="md" />
     </GlassPanel>

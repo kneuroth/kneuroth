@@ -5,6 +5,7 @@ import { Layout } from './layout';
 import { Blog } from './pages/blog';
 import { Home } from './pages/home';
 import { Portfolio } from './pages/portfolio/portfolio';
+import { ImmersiveBoardGame } from './pages/portfolio/immersive-board-game';
 import { ThreeDArt } from './pages/portfolio/three-d-art';
 import { WordleLeague } from './pages/portfolio/wordle-league';
 
@@ -50,6 +51,11 @@ export const routes: RouteObject[] = [
             path: '3d-art',
             element: <ThreeDArt />,
             handle: { title: '3d art' },
+          },
+          {
+            path: 'immersive-board-game',
+            element: <ImmersiveBoardGame />,
+            handle: { title: 'immersive board game prototype' },
           },
         ],
       },

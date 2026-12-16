@@ -47,18 +47,20 @@ list.
   each image's own dimensions, so don't hand-tag anything. Copy real assets out
   of the source project; never fabricate a screenshot.
 
-A `Project` is `{ title, description, images?, links?, featured? }`.
-`featured: true` makes it one of the big edge-joined cards that fly in at the
-top — there are meant to be **three**, so don't feature a new project unless
-Kelly asks (and then ask which one it replaces). Everything else is a slim row
-in the "more projects" list below. The heading links to the `page` link if there
-is one, else the `site` link. `links` entries are:
+A `Project` is `{ title, description?, images?, links?, featured? }`. **Never
+write a `description`** — Kelly writes them herself. Leave it out, and tell her
+it's waiting for her words. `featured: true` makes it one of the big edge-joined
+cards that fly in at the top — there are meant to be **three**, so don't feature
+a new project unless Kelly asks (and then ask which one it replaces). Everything
+else is a slim row in the "more projects" list below. The heading links to the
+`page` link if there is one, else the `site` link. `links` entries are:
 
 - `{ kind: 'site', href }` — the live project (external)
 - `{ kind: 'github', href }` — its repository
 - `{ kind: 'page', to: '/portfolio/<name>' }` — a page of its own on this site.
-  Only use this when such a page exists (today: `wordle-league`, `3d-art`);
-  making a new one is a bigger job — say so rather than doing it.
+  Only use this when such a page exists (today: `wordle-league`, `3d-art`,
+  `immersive-board-game`); making a new one is a bigger job — say so rather than
+  doing it.
 
 Image paths are relative to `public/` (e.g.
 `'portfolio-images/arcade/image1.png'`); the card resolves them under the deploy
@@ -70,8 +72,8 @@ base.
    what it is, its live URL, and its repo. Find its GitHub remote with
    `git -C ../<project> remote -v`; if it deploys to GitHub Pages, the live URL
    is `https://kneuroth.github.io/<repo>/`.
-2. Draft the `Project`: a `title`, a one-to-two-sentence `description`, up to
-   three `images`, and its `links`.
+2. Draft the `Project`: a `title`, up to three `images`, and its `links` — no
+   `description`.
 3. **Show the draft to Kelly and get approval before writing anything.** Never
    fabricate a screenshot or a metric.
 4. On approval, copy the images into `public/portfolio-images/<project>/` and

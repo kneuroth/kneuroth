@@ -6,7 +6,7 @@ import { GlassButton } from '@/components/ui/glass-button';
 import '@/components/ui/glass.css';
 import { SweepLink } from '@/components/ui/sweep-link';
 import { GithubIcon, OffsiteIcon } from '@/icons';
-import { RESEARCH_URL, offsite } from '@/lib/links';
+import { CONTACT_EMAIL, RESEARCH_URL, mailto, offsite } from '@/lib/links';
 import { SweepNavLink, SweptLabel, asset, useRouterLink } from '@/lib/router';
 import { useDesk } from './desk-state';
 import './desk.css';
@@ -117,11 +117,8 @@ export function Desk({ live }: { live: boolean }) {
                 <div className="laptop-link-row">
                   <Mail className="laptop-icon" aria-hidden="true" />
                   {/* No target=_blank: a mailto shouldn't leave an empty tab. */}
-                  <SweepLink
-                    className="laptop-link"
-                    href="mailto:kelly.neuroth@outlook.com"
-                  >
-                    kelly.neuroth@outlook.com
+                  <SweepLink className="laptop-link" href={mailto()}>
+                    {CONTACT_EMAIL}
                   </SweepLink>
                 </div>
               </div>

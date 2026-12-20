@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react';
 import { GlassButton } from '@/components/ui/glass-button';
 import { GlassPanel } from '@/components/ui/glass-panel';
 import { Header } from '@/header';
-import { CONTACT_ENDPOINT } from '@/lib/links';
+import { SweepLink } from '@/components/ui/sweep-link';
+import { CONTACT_ENDPOINT, mailto } from '@/lib/links';
 import { asset } from '@/lib/router';
 import './contact.css';
 
@@ -10,7 +11,12 @@ type Status =
   | { state: 'idle' }
   | { state: 'sending' }
   | { state: 'sent' }
-  | { state: 'failed'; reason: string };
+  | { state: 'failed'; reason: string; fallback: string };
+
+const SUBJECT = 'A message from kneuroth.github.io';
+
+/** FormSubmit can hang rather than fail; past this, fall back to email. */
+const TIMEOUT_MS = 15_000;
 
 /**
  * The contact form, where the about page was. A static site has nothing to
@@ -18,6 +24,11 @@ type Status =
  * the message on with the sender's address as the reply-to. `_honey` is
  * FormSubmit's honeypot: hidden from people, filled by bots, and a filled one
  * is dropped.
+ *
+ * FormSubmit isn't reliable, so if it fails (or takes too long) the form falls
+ * back to the sender's own mail app: it opens a mailto with the message filled
+ * in, and keeps a link to it in the status line in case nothing opened. The
+ * form keeps what they wrote either way.
  *
  * Above it, a panel with Kelly's own introduction, in her words.
  */
@@ -27,18 +38,22 @@ export function Contact() {
   const send = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
+    const data = Object.fromEntries(new FormData(form)) as Record<
+      string,
+      string
+    >;
     setStatus({ state: 'sending' });
     try {
       const res = await fetch(CONTACT_ENDPOINT, {
         method: 'POST',
+        signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: {
           'Content-Type': 'application/json',
           Accept: 'application/json',
         },
         body: JSON.stringify({
           ...data,
-          _subject: 'A message from kneuroth.github.io',
+          _subject: SUBJECT,
           _template: 'table',
           _captcha: 'false',
         }),
@@ -52,10 +67,19 @@ export function Contact() {
       form.reset();
       setStatus({ state: 'sent' });
     } catch (err) {
-      setStatus({
-        state: 'failed',
-        reason: err instanceof Error ? err.message : String(err),
+      const reason =
+        err instanceof DOMException && err.name === 'TimeoutError'
+          ? 'the form service timed out'
+          : err instanceof Error
+            ? err.message
+            : String(err);
+      const fallback = mailto({
+        subject: SUBJECT,
+        body: `${data['message'] ?? ''}\n\n— ${data['name'] ?? ''} (${data['email'] ?? ''})`,
       });
+      setStatus({ state: 'failed', reason, fallback });
+      // A bot that filled the honeypot gets no mail app.
+      if (!data['_honey']) window.location.href = fallback;
     }
   };
 
@@ -123,7 +147,14 @@ export function Contact() {
             <div className="flex flex-wrap items-center justify-end gap-4">
               <p role="status" className="mr-auto text-sm text-white/80">
                 {status.state === 'sent' && 'Sent.'}
-                {status.state === 'failed' && `Couldn't send: ${status.reason}`}
+                {status.state === 'failed' && (
+                  <>
+                    Couldn't send ({status.reason}).{' '}
+                    <SweepLink href={status.fallback}>
+                      Send it by email instead
+                    </SweepLink>
+                  </>
+                )}
               </p>
               <GlassButton type="submit" disabled={sending}>
                 {sending ? 'Sending…' : 'Send'}

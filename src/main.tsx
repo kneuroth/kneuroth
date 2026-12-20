@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import '@/components/ui/kneuroth-type.css';
+import '@/components/ui/glass-scroll.css';
 import './index.css';
 import { routes } from './routes';
 

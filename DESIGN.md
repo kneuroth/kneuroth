@@ -54,17 +54,39 @@ Rules:
 
 ## Layout
 
-- **Three featured projects lead the portfolio, and zig-zag**: joined to
-  alternate screen edges (`GlassPanel edge`), mirrored so the words stay against
-  the edge and the thumbnails face the middle, each flying in from its own edge
-  (`Reveal`). Not in a centred container. Keep the alternation unbroken.
-- **Everything else is a quieter list below them**: slim floating panels in a
-  centred column, small tiles in a row, no entrance — the fly-in belongs to the
-  three.
+- **The portfolio is floating categories**: one round `GlowNode` per category,
+  the name inside (software, art, research — `CATEGORIES` in `projects.ts`; a
+  category with no projects gets no node), zigzagging close down a narrow
+  centred column, off to alternating sides, each pushed in or out by its
+  `nudge`, drifting on its own clock like the words on the desk. No lines join
+  them, and no wires run from them: the page uses no `GlowWire`.
+- **Opening one is an overlay**: the room goes dark under an overlay and its
+  projects come up on it, in a column with equal room either side. The open
+  node, Escape or the overlay's empty dark closes it. The open category is the
+  `?c=` param. The category's own panel (`CategoryPanel`: links and facts from
+  `CATEGORIES` — no descriptions) is plain glass, not cube-lit: it is the
+  category's standing facts, not something the reader brought to life.
+  - Large screens (≥1024px): the node glides to the top left, and the category's
+    panel hangs under it.
+  - Smaller: the node glides to the bottom centre and becomes just its word, a
+    pill of dark frost in the glow. The category's panel comes last in the
+    column, after the projects.
+- **Everything stays inside its panel**: a project is one
+  `GlassPanel glow="cube"` holding a small tile and a bigger one, then the words
+  and links — nothing hangs over the edge. The reader opened it, so its edge is
+  alive, staggered by `--glow-delay`. Tile sizes cycle a little by row so no two
+  rows match. Panels draw in left to right, one after another (a clip, so
+  nothing moves).
+- **Every scrolling surface wears `.glass-scroll`** — the page (on `<html>`) and
+  the overlay. The category panel scrolls in `GlassScroll panel`, so its thumb
+  runs along the panel's own edge and curls into the corners.
+- **Scrolling is tight**: nothing on the overlay is redrawn by script as it
+  scrolls. The glows keep moving while it does.
 - **A project's heading is its link**: to its page on this site if it has one,
   else the live project. The icon buttons stay as well.
-- **Thumbnails are a lead tile with the rest stacked beside it**, at most three.
-  Cover vs contain is decided from each image's own dimensions — don't hand-tag
+- **A preview keeps its own framing — never cropped.** A tile has a set height
+  and takes its image's width, up to a cap; past the cap the image is fitted
+  whole inside it. Sprites under 200px sit at their own size. Don't hand-tag
   entries.
 - **A project with a page of its own lives at `/portfolio/<name>`**, linked from
   its card by an arrow icon button.
@@ -83,19 +105,8 @@ Rules:
 
 ## The about page
 
-`kelly.json` as a glass pyramid: one face per thing, named under its bottom
-edge, its categories on the glass — sense-making at the top, habits bottom left,
-biases bottom right — and the exact leaves clustered round them, joined by
-straight lines. Each thing opens a sentence under its face ("when approaching a
-problem"); choosing a category or leaf finishes it there.
-
-- **Here the colour is the meaning.** Every node, thread and label is coloured
-  by what it is: `--neon-bias #ff3131`, `--neon-habit #39ff14`,
-  `--neon-sensemaking #1f8fff`. So its buttons glow in their kind's neon instead
-  of wearing `.glow-sweep`, each on a small dark tag so the neon holds over the
-  frost. Nothing else on the site uses these colours.
-- Its glass matches the panels: the same frost, edges breathing white→blue on
-  the 4s rhythm. The ✕ that clears a choice is the ordinary icon button.
-- Drag turns it, wheel or pinch zooms, arrow keys step face to face; it opens on
-  a random leaf's pathway. A screen-reader copy of the sentence is announced as
-  it changes.
+A contact form: one glass panel, centred, holding name, email and message, and a
+`GlassButton` to send, under a panel with Kelly's own introduction (her words,
+as given — don't rephrase them). The fields are page-local (`contact.css`): a
+dark well inside the glass with a hairline that warms to the pale blue on focus.
+"Sent." or the reason it couldn't send shows beside the button.

@@ -1,0 +1,128 @@
+import { useState, type FormEvent } from 'react';
+import { GlassButton } from '@/components/ui/glass-button';
+import { GlassPanel } from '@/components/ui/glass-panel';
+import { Header } from '@/header';
+import { CONTACT_ENDPOINT } from '@/lib/links';
+import './contact.css';
+
+type Status =
+  | { state: 'idle' }
+  | { state: 'sending' }
+  | { state: 'sent' }
+  | { state: 'failed'; reason: string };
+
+/**
+ * The contact form, where the about page was. A static site has nothing to
+ * send mail with, so it posts to FormSubmit (`CONTACT_ENDPOINT`), which emails
+ * the message on with the sender's address as the reply-to. `_honey` is
+ * FormSubmit's honeypot: hidden from people, filled by bots, and a filled one
+ * is dropped.
+ *
+ * Above it, a panel with Kelly's own introduction, in her words.
+ */
+export function Contact() {
+  const [status, setStatus] = useState<Status>({ state: 'idle' });
+
+  const send = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
+    setStatus({ state: 'sending' });
+    try {
+      const res = await fetch(CONTACT_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify({
+          ...data,
+          _subject: 'A message from kneuroth.github.io',
+          _template: 'table',
+          _captcha: 'false',
+        }),
+      });
+      const body = (await res.json().catch(() => ({}))) as {
+        success?: string | boolean;
+        message?: string;
+      };
+      if (!res.ok || String(body.success) !== 'true')
+        throw new Error(body.message || `HTTP ${res.status}`);
+      form.reset();
+      setStatus({ state: 'sent' });
+    } catch (err) {
+      setStatus({
+        state: 'failed',
+        reason: err instanceof Error ? err.message : String(err),
+      });
+    }
+  };
+
+  const sending = status.state === 'sending';
+
+  return (
+    <>
+      <Header />
+      <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-5 pb-16">
+        {/* Kelly's words, as she wrote them. */}
+        <GlassPanel className="p-6 sm:p-8">
+          <p className="text-lg leading-relaxed text-white">
+            I'm an interdisciplinary designer and engineer currently attending
+            OCAD University as a master's student. I specialize in software,
+            design strategy, and artistic direction. I'm a people person and
+            always open to new connections, please reach out for any reason!
+          </p>
+        </GlassPanel>
+        <GlassPanel className="p-6 sm:p-8">
+          <form className="flex flex-col gap-5" onSubmit={send}>
+            <label className="contact-label">
+              Name
+              <input
+                className="contact-field"
+                name="name"
+                autoComplete="name"
+                required
+              />
+            </label>
+            <label className="contact-label">
+              Email
+              <input
+                className="contact-field"
+                type="email"
+                name="email"
+                autoComplete="email"
+                required
+              />
+            </label>
+            <label className="contact-label">
+              Message
+              <textarea
+                className="contact-field min-h-40 resize-y"
+                name="message"
+                required
+              />
+            </label>
+            {/* The honeypot: off-screen and out of the tab order. */}
+            <input
+              className="contact-honey"
+              type="text"
+              name="_honey"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+            />
+            <div className="flex flex-wrap items-center justify-end gap-4">
+              <p role="status" className="mr-auto text-sm text-white/80">
+                {status.state === 'sent' && 'Sent.'}
+                {status.state === 'failed' && `Couldn't send: ${status.reason}`}
+              </p>
+              <GlassButton type="submit" disabled={sending}>
+                {sending ? 'Sending…' : 'Send'}
+              </GlassButton>
+            </div>
+          </form>
+        </GlassPanel>
+      </main>
+    </>
+  );
+}

@@ -1,17 +1,12 @@
-import { lazy, Suspense } from 'react';
 import { Navigate, type RouteObject } from 'react-router';
-import { Header } from './header';
 import { Layout } from './layout';
 import { Blog } from './pages/blog';
+import { Contact } from './pages/contact';
 import { Home } from './pages/home';
 import { Portfolio } from './pages/portfolio/portfolio';
 import { ImmersiveBoardGame } from './pages/portfolio/immersive-board-game';
 import { ThreeDArt } from './pages/portfolio/three-d-art';
 import { WordleLeague } from './pages/portfolio/wordle-league';
-
-const About = lazy(async () => ({
-  default: (await import('./pages/about/about')).About,
-}));
 
 /** Read by the layout to set the browser tab. Titles are lower case in source:
     the tab is the one place the site's lower-case transform can't reach. */
@@ -24,18 +19,9 @@ export const routes: RouteObject[] = [
     element: <Layout />,
     children: [
       { index: true, element: <Home /> },
-      // Lazy: the pyramid brings three.js, which nothing else needs. A
-      // component-level lazy, not the route's `lazy`, so a direct visit shows
-      // the desk and the header at once and only the pyramid waits.
-      {
-        path: 'about',
-        handle: { title: 'about kelly' },
-        element: (
-          <Suspense fallback={<Header />}>
-            <About />
-          </Suspense>
-        ),
-      },
+      // The contact form, where the about page was, so every "about" link on
+      // the site still lands somewhere.
+      { path: 'about', element: <Contact />, handle: { title: 'about kelly' } },
       {
         path: 'portfolio',
         handle: { title: 'projects' },

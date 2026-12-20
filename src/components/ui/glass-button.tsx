@@ -11,6 +11,10 @@ interface GlassButtonOwnProps {
   /** `light` (default): white frost, for a page. `dark`: near-black frost,
       for a button on the raw photograph. The rim is the same on both. */
   tone?: GlassButtonTone;
+  /** Somewhere not ready yet: still a real button, but the rim goes grey and
+      turns the other way. Pair it with a `pending` SweptLabel / SweepLink
+      inside. Drop it when the place is ready. */
+  pending?: boolean;
 }
 
 type AsButton = GlassButtonOwnProps &
@@ -32,13 +36,14 @@ export type GlassButtonProps = AsButton | AsLink;
  * given `href`, a `<button>` otherwise.
  */
 export function GlassButton(props: GlassButtonProps) {
-  const { tone = 'light', className, ref, ...rest } = props;
+  const { tone = 'light', pending, className, ref, ...rest } = props;
   const host = useRef<HTMLElement>(null);
   useGlowDelay(host);
 
   const shared = {
     className: cx('glass-button', className),
     'data-tone': tone,
+    'data-pending': pending ? '' : undefined,
     ref: mergeRefs(host, ref as Ref<HTMLElement>),
   };
 

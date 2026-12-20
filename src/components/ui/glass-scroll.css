@@ -1,0 +1,132 @@
+@import './kneuroth.css';
+
+/* ─────────────────────────────────────────────────────────────────────────
+   .glass-scroll — the scrollbar, after the glass: no track to speak of, and a
+   thumb that's a sliver of the panel's frost — translucent white with a
+   faint white stroke, inset from the edges by a clear strip. It warms to the
+   links' pale blue under the pointer and while dragged. Quiet on purpose:
+   it's chrome, and the content is the point.
+
+   Put the class on the element that scrolls — on <html> for the page.
+   WebKit/Blink draw the full thumb. Firefox only takes two colours, so it gets
+   a thin bar in the same tones; Blink would take those too and drop the
+   drawn thumb, so they're only set where ::-webkit-scrollbar isn't known.
+   ───────────────────────────────────────────────────────────────────────── */
+
+@layer components {
+  /* GlassScroll's box. */
+  .glass-scroll-box {
+    overflow: auto;
+  }
+
+  .glass-scroll::-webkit-scrollbar {
+    width: 11px;
+    height: 11px;
+  }
+
+  .glass-scroll::-webkit-scrollbar-track,
+  .glass-scroll::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  /* The strip: a transparent border, with the fill clipped inside it. */
+  .glass-scroll::-webkit-scrollbar-thumb {
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.16) padding-box;
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.32);
+  }
+
+  .glass-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgb(165 197 222 / 0.38);
+    box-shadow: inset 0 0 0 1px rgb(205 225 240 / 0.55);
+  }
+
+  .glass-scroll::-webkit-scrollbar-thumb:active {
+    background-color: rgb(165 197 222 / 0.55);
+  }
+
+  @supports not selector(::-webkit-scrollbar) {
+    .glass-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: rgb(205 222 238 / 0.4) transparent;
+    }
+  }
+
+  /* ── In a panel (GlassScroll `panel`) ────────────────────────────────────
+   The native bar can't bend, so it's hidden and the thumb is drawn: an SVG
+   stroke inset from the panel's right side, following its corners, that
+   curls nearly half of the way round one at each end of the scroll. The frame
+   and box take the radius of what they sit in. The thumb has no transition:
+   it is moved in the scroll event itself and must sit exactly on it. */
+  .glass-scroll-frame {
+    position: relative;
+    border-radius: inherit;
+  }
+
+  .glass-scroll-frame > .glass-scroll-box {
+    border-radius: inherit;
+    scrollbar-width: none;
+  }
+
+  .glass-scroll-frame > .glass-scroll-box::-webkit-scrollbar {
+    display: none;
+  }
+
+  .glass-scroll-rail {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .glass-scroll-frame:not([data-scrollable]) > .glass-scroll-rail {
+    display: none;
+  }
+
+  .glass-scroll-grip path {
+    fill: none;
+    stroke-linecap: round;
+  }
+
+  /* A wider invisible stroke on the thumb's dash, to catch the pointer. */
+  .glass-scroll-hit {
+    stroke: transparent;
+    stroke-width: 14px;
+    pointer-events: stroke;
+    cursor: default;
+  }
+
+  .glass-scroll-thumb {
+    stroke: rgb(255 255 255 / 0.3);
+    stroke-width: 4px;
+    pointer-events: none;
+    transition: stroke 0.2s;
+  }
+
+  .glass-scroll-grip:hover .glass-scroll-thumb {
+    stroke: rgb(165 197 222 / 0.6);
+  }
+
+  .glass-scroll-frame[data-dragging] .glass-scroll-thumb {
+    stroke: rgb(165 197 222 / 0.8);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glass-scroll-thumb {
+      transition: none;
+    }
+  }
+
+  /* On paper there's nothing to scroll. */
+  @media print {
+    .glass-scroll::-webkit-scrollbar {
+      display: none;
+    }
+    .glass-scroll-rail {
+      display: none;
+    }
+  }
+}

@@ -1,0 +1,50 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   The contact form's fields. The library has no text field yet (the search
+   field is its own thing), so these are page-local: a dark well inside the
+   glass, a hairline round it that warms to the links' pale blue on focus.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.contact-label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--color-frenchgrey, rgb(187 185 190));
+}
+
+.contact-field {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.3);
+  border-radius: 0.75rem;
+  background: rgb(8 4 5 / 0.55);
+  color: #fff;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 400;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.contact-field:focus {
+  outline: none;
+  border-color: var(--sweep-base);
+  box-shadow: 0 0 12px rgb(120 165 215 / 0.45);
+}
+
+.contact-honey {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-field {
+    transition: none;
+  }
+}

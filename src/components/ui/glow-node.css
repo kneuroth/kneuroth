@@ -1,0 +1,234 @@
+@import './glow-link.css';
+
+/* ─────────────────────────────────────────────────────────────────────────
+   .glow-node — a GlowButton drawn as a point on a graph: the word inside a
+   circle of dark frost, embossed near-white, with the revolving cube ring
+   blooming out round the circle's rim and a little of it pooled, glossy, in
+   the middle. It wears .glow-link, so the ring, the
+   hover lift and the reduced-motion and print fallbacks are GlowButton's;
+   this file makes it round, gives it its own dark ground (so it needs no
+   surface variants), sizes it, and gives it an open state. What it opens
+   hangs off it on .glow-wire.
+
+   Knob, under :where() so a caller's class always wins:
+     --node-size   the circle's diameter
+   ───────────────────────────────────────────────────────────────────────── */
+
+@layer components {
+  :where(.glow-node) {
+    --node-size: 6rem;
+  }
+
+  .glow-node {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--node-size);
+    height: var(--node-size);
+    padding: 0.75em;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    font: inherit;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    /* Lines break between words, never inside one: size the node to fit
+       its longest word. */
+    overflow-wrap: normal;
+    hyphens: manual;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* The word sits on its own dark frost, so it reads on any ground — a node
+   carries its surface with it, which is why it has no variants. Near-white
+   letters, the emboss as a shadow below. */
+  .glow-node {
+    --glow-link-color: rgb(238 232 226 / 1);
+    --glow-link-color-hover: #ffffff;
+    --glow-link-emboss:
+      0 -1px 0 rgb(255 255 255 / 0.1), 0 1px 3px rgb(0 0 0 / 0.7);
+  }
+
+  /* The cube ring, pushed out past the disc, so the colour blooms round its
+   rim instead of washing behind the word. A node is the thing on its page:
+   more light at rest than a GlowButton's ring. */
+  .glow-node::before {
+    inset: -9px;
+    opacity: 0.6;
+  }
+
+  /* The disc: dark frost with a little of the ring's colour pooled in the
+   middle, under a glossy sheen across its top, like a glass bead. The colour
+   stays low and dark enough that the near-white word keeps its contrast; it
+   follows the ring's own cube colours, so the two turn together. */
+  .glow-node::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(
+        ellipse 62% 34% at 50% 16%,
+        rgb(255 255 255 / 0.24),
+        rgb(255 255 255 / 0.05) 60%,
+        transparent 72%
+      ),
+      radial-gradient(
+        circle at 40% 58%,
+        color-mix(in srgb, var(--glow-a) 30%, transparent),
+        transparent 52%
+      ),
+      radial-gradient(
+        circle at 62% 50%,
+        color-mix(in srgb, var(--glow-b) 34%, transparent),
+        transparent 55%
+      ),
+      radial-gradient(
+        circle at 50% 40%,
+        rgb(24 18 20 / 0.84),
+        rgb(8 4 5 / 0.92) 70%
+      );
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.1),
+      inset 0 1px 1px rgb(255 255 255 / 0.18),
+      inset 0 -6px 14px rgb(0 0 0 / 0.45);
+    -webkit-backdrop-filter: blur(6px) saturate(1.1);
+    backdrop-filter: blur(6px) saturate(1.1);
+  }
+
+  .glow-node:hover::before,
+  .glow-node:focus-visible::before {
+    opacity: 0.85;
+  }
+
+  /* Open: the bloom swells and burns, the letters go white, and it stays
+   forward. */
+  .glow-node[data-active] {
+    color: var(--glow-link-color-hover);
+    transform: scale(1.08);
+  }
+
+  .glow-node[data-active]::before {
+    inset: -18px;
+    opacity: 0.95;
+  }
+
+  .glow-node[data-active]:hover,
+  .glow-node[data-active]:focus-visible {
+    transform: scale(1.12);
+  }
+
+  /* ── .glow-wire ──────────────────────────────────────────────────────────
+   What a node opens hangs off it on a wire: an SVG path drawn in once, then a
+   steady pale stroke with a tight band of the cube triad racing along it from
+   the node outward. The sweep link's colour, fired continuously and fast, and
+   no breathing: the wire is a live connection, not a resting thing.
+
+   GlowWire renders the group; the caller owns the geometry (its `d`). */
+  .glow-wire {
+    fill: none;
+    filter: drop-shadow(0 0 4px rgb(130 175 225 / 0.55));
+    animation: glowCube 16s linear infinite;
+    animation-delay: var(--glow-delay, 0s);
+  }
+
+  .glow-wire path {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* pathLength="1" on this path, so the draw-in needs no measuring. */
+  .glow-wire-base {
+    stroke: rgb(205 222 238);
+    stroke-opacity: 0.6;
+    stroke-width: 1.5;
+    stroke-dasharray: 1;
+    animation: wireDraw 0.6s ease-out both;
+  }
+
+  /* Three dashes, 12px apart in a 180px period, make one white→a→b band.
+   Each later dash starts a step ahead along the path. */
+  .glow-wire-pulse {
+    stroke-width: 2.5;
+    stroke-dasharray: 10 170;
+    opacity: 0;
+    animation:
+      wireRun 0.75s linear infinite,
+      wireOn 0.3s ease-out 0.45s forwards;
+  }
+  .glow-wire-pulse-w {
+    stroke: #ffffff;
+  }
+  .glow-wire-pulse-a {
+    stroke: var(--glow-a);
+    animation-delay: -0.05s, 0.45s;
+  }
+  .glow-wire-pulse-b {
+    stroke: var(--glow-b);
+    animation-delay: -0.1s, 0.45s;
+  }
+
+  @keyframes wireDraw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes wireRun {
+    from {
+      stroke-dashoffset: 0;
+    }
+    to {
+      stroke-dashoffset: -180;
+    }
+  }
+
+  @keyframes wireOn {
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .glow-node[data-active],
+    .glow-node[data-active]:hover,
+    .glow-node[data-active]:focus-visible {
+      transform: none;
+    }
+    .glow-wire,
+    .glow-wire-base {
+      animation: none;
+    }
+    /* The wire stays, steady; nothing races along it. */
+    .glow-wire-pulse {
+      display: none;
+    }
+  }
+
+  @media print {
+    .glow-node {
+      border: 1px solid #9ca3af !important;
+    }
+    .glow-node::after {
+      display: none !important;
+    }
+    .glow-wire {
+      filter: none !important;
+    }
+    .glow-wire-base {
+      stroke: #9ca3af !important;
+    }
+    .glow-wire-pulse {
+      display: none !important;
+    }
+  }
+}

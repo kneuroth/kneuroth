@@ -31,6 +31,47 @@
     animation: breathe 4s ease-in-out infinite;
   }
 
+  /* .glass-edge-cube — wear it WITH .glass-edge on something the reader has
+   brought to life (an opened panel). The white→blue stroke gives way to the
+   revolving cube triad, and the bloom takes its colours. The stroke is a
+   masked conic ring on ::before, over the edge's transparent border; the bloom
+   is an outer box-shadow, so the clear strip inside stays clear. */
+  .glass-edge-cube {
+    border-color: transparent;
+    box-shadow:
+      0 10px 40px rgb(0 0 0 / 0.18),
+      0 0 14px color-mix(in srgb, transparent, var(--glow-a) 45%),
+      0 0 26px color-mix(in srgb, transparent, var(--glow-b) 25%);
+    animation:
+      glowSpin 10s linear infinite,
+      glowCube 16s linear infinite;
+    animation-delay: var(--glow-delay, 0s), var(--glow-delay, 0s);
+  }
+
+  .glass-edge-cube::before {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    padding: 2px;
+    border-radius: inherit;
+    pointer-events: none;
+    background: conic-gradient(
+      from var(--glow-angle),
+      #ffffff,
+      var(--glow-a),
+      var(--glow-b),
+      #ffffff
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask-composite: exclude;
+  }
+
   /* .glass-dark — the near-black fill, drawn INWARD (inset by --glass-strip), for
    a card standing on a raw photograph with nothing dimming it, or in a box
    that clips. Wear it WITH .glass-edge. Keep the padding comfortably larger
@@ -54,7 +95,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .glass-edge {
+    .glass-edge,
+    .glass-edge-cube {
       animation: none;
     }
   }
@@ -100,6 +142,16 @@
     inset: -9px 0 -9px -9px;
     border-radius: calc(1.5rem + 8px) 0 0 calc(1.5rem + 8px);
     border-right-width: 0;
+  }
+
+  /* …and a cube edge's ring drops that side too. */
+  .glass-panel[data-edge='left'] > .glass-edge-cube::before {
+    inset: -2px -2px -2px 0;
+    padding-left: 0;
+  }
+  .glass-panel[data-edge='right'] > .glass-edge-cube::before {
+    inset: -2px 0 -2px -2px;
+    padding-right: 0;
   }
 
   /* Header: the floating frost, top corners squared and flush to the top, so it

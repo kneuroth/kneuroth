@@ -281,6 +281,7 @@ function NotebookButtons() {
       <GlassButton
         tone="dark"
         className="notebook-button is-stacked-1"
+        pending
         {...blog}
       >
         <SweptLabel pending>blog</SweptLabel>

@@ -21,7 +21,9 @@ const NAV: {
   { label: 'About', to: '/about' },
 ];
 
-const NAV_CLASS = 'rounded-2xl px-5 py-2.5 text-lg font-bold';
+/* Smaller and tighter on phones, so the row never runs past the panel. */
+const NAV_CLASS =
+  'rounded-2xl px-3 py-2 text-base font-bold min-[480px]:px-4 sm:px-5 sm:py-2.5 sm:text-lg';
 
 export function Header({ animateOnLoad = false }: { animateOnLoad?: boolean }) {
   const home = useRouterLink('/');
@@ -30,7 +32,7 @@ export function Header({ animateOnLoad = false }: { animateOnLoad?: boolean }) {
       <GlassPanel variant="header" as="div" className="mx-3 sm:mx-6">
         <nav
           aria-label="Global"
-          className="flex flex-col items-center gap-5 p-6 sm:flex-row sm:justify-between sm:gap-4 lg:px-8"
+          className="flex flex-col items-center gap-3 p-4 sm:flex-row sm:justify-between sm:gap-4 sm:p-6 lg:px-8"
         >
           {/* The house is an icon button like any other; .logo-link adds only
               its own load bloom and squash (index.css), played on the page the
@@ -46,7 +48,9 @@ export function Header({ animateOnLoad = false }: { animateOnLoad?: boolean }) {
             )}
             {...home}
           />
-          <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-4 lg:gap-6">
+          {/* The narrowest phones get a centred two-by-two grid, so there's
+              never a lone word on a second row; a single row from 480px. */}
+          <div className="grid grid-cols-2 justify-items-center gap-x-2 gap-y-1 min-[480px]:flex min-[480px]:flex-wrap min-[480px]:items-center min-[480px]:justify-center sm:gap-4 lg:gap-6">
             {NAV.map((item) =>
               item.href ? (
                 <SweepLink

@@ -14,26 +14,12 @@ shadcn registry, installed into `src/components/ui/`. Read
 `../kneuroth-ui/DESIGN.md` for the component rules and `DESIGN.md` here for the
 desk and page layouts.
 
-## The about page (the pyramid)
+## The about route (the contact form)
 
-`src/pages/about/` — `kelly.json` drawn as a three.js glass pyramid.
-
-- `pyramid-scene.ts` is **framework-free** three.js (~1.8k lines): it owns its
-  canvas, CSS3D label layer, input and render loop, and talks to React only
-  through `PyramidEvents` (`front`, `choose`) and `finish(endings)`. Keep React
-  out of it.
-- `about.tsx` mounts it in an effect and disposes it on unmount — `dispose()`
-  must keep removing everything it adds, or StrictMode's double mount shows two
-  pyramids in dev.
-- `sentence.ts` turns a choice into the words finishing each face's sentence;
-  the phrasing lives in `kelly-phrases.data.ts`, the graph in `kelly-graph.ts`.
-- `about.css` is plain CSS scoped under `.kp-about` (the scene builds its DOM
-  outside React). Type sizes there are mirrored by the `FLAT_*` constants in the
-  scene — change them together. The `--neon-*` kind colours live there too;
-  nothing else uses them.
-- The page is `React.lazy` + `Suspense` in `routes.tsx`, so three.js is its own
-  chunk (~150 kB gzipped) and the rest of the site never loads it. Vite's 500 kB
-  warning on that chunk is expected.
+`/about` is a contact form (`src/pages/contact.tsx`). The site is static, so it
+posts to FormSubmit's AJAX endpoint (`CONTACT_ENDPOINT` in `src/lib/links.ts`),
+which emails Kelly with the sender as reply-to. `_honey` is FormSubmit's
+honeypot. The three.js pyramid that used to live here is in git history.
 
 ## Commands
 

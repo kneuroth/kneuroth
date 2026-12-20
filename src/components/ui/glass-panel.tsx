@@ -8,6 +8,9 @@ export type GlassVariant = 'floating' | 'header' | 'footer';
 /** Which screen edge a floating panel is joined to, if any. */
 export type GlassEdge = 'none' | 'left' | 'right';
 
+/** The colour of the edge's light. */
+export type GlassGlow = 'blue' | 'cube';
+
 export interface GlassPanelProps extends ComponentPropsWithRef<'div'> {
   /**
    * - `floating` (default): rounded frost with the full layered edge.
@@ -17,6 +20,10 @@ export interface GlassPanelProps extends ComponentPropsWithRef<'div'> {
   variant?: GlassVariant;
   /** Joins a floating panel to that screen edge — see the docs. */
   edge?: GlassEdge;
+  /** The edge's light. `blue` (default): the breathing white→blue stroke.
+      `cube`: the revolving cube triad, for a panel the reader brought to
+      life. Set `--glow-delay` (a negative time) to stagger several. */
+  glow?: GlassGlow;
   /** The element to render. Defaults to `header`/`footer` for those variants,
       `div` otherwise. */
   as?: ElementType;
@@ -29,6 +36,7 @@ export interface GlassPanelProps extends ComponentPropsWithRef<'div'> {
 export function GlassPanel({
   variant = 'floating',
   edge = 'none',
+  glow = 'blue',
   as,
   className,
   children,
@@ -45,7 +53,13 @@ export function GlassPanel({
       {...props}
     >
       {variant !== 'footer' && (
-        <div className="glass-panel-edge glass-edge" aria-hidden="true" />
+        <div
+          className={cx(
+            'glass-panel-edge glass-edge',
+            glow === 'cube' && 'glass-edge-cube',
+          )}
+          aria-hidden="true"
+        />
       )}
       {children}
     </Tag>

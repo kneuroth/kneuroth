@@ -1,111 +1,74 @@
 import { ArrowRight, ExternalLink } from 'lucide-react';
-import { useState } from 'react';
+import { useState, type CSSProperties, type SyntheticEvent } from 'react';
 import { GlassPanel } from '@/components/ui/glass-panel';
 import { GlowButton } from '@/components/ui/glow-button';
 import { cx } from '@/components/ui/kn-utils';
 import { SweepLink } from '@/components/ui/sweep-link';
 import { GithubIcon } from '@/icons';
+import { offsite } from '@/lib/links';
 import { SweepNavLink, asset, useRouterLink } from '@/lib/router';
 import type { Project, ProjectLink } from './projects';
 
+/** Tile sizes (rem) by row, cycled: the sketch's rows are near-identical but
+    never quite the same, so neither are these. [small tile's widest, big
+    tile's widest, height]; each tile is as wide as its image, up to that. */
+const SHAPES: [number, number, number][] = [
+  [4.5, 9.5, 6.5],
+  [4, 9, 5.75],
+  [4.75, 8.75, 6.25],
+];
+
 /**
- * One featured project, as a glass slab joined to a screen edge. `side` drives
- * everything that follows from it: the panel's bleed edge, the mirrored layout
- * (words against the edge, thumbnails toward the middle of the page) and the
- * deeper padding on the bleed side.
+ * One project in an open category: a glass panel holding everything — a small
+ * tile and a bigger one beside it, the words, the links. Nothing hangs over
+ * its edge. The edge is lit with the cube colours — the reader opened it.
+ *
+ * `index` staggers the entrance and the edges' cube cycles, and picks the
+ * tiles' sizes.
  */
-export function ProjectCard({
+export function ProjectPanel({
   project,
-  side,
+  index,
 }: {
   project: Project;
-  side: 'left' | 'right';
+  index: number;
 }) {
-  const right = side === 'right';
-  const thumbnails = project.images?.slice(0, 3) ?? [];
+  const images = project.images?.slice(0, 2) ?? [];
+  const [small, big, height] = SHAPES[index % SHAPES.length]!;
   const tile = useTile();
 
   return (
     <GlassPanel
-      edge={side}
-      className={cx('p-4 sm:p-6', right ? 'pr-8 sm:pr-12' : 'pl-8 sm:pl-12')}
+      as="article"
+      glow="cube"
+      className="portfolio-panel flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:gap-5 sm:p-5"
+      style={
+        {
+          '--i': index,
+          '--small-w': `${small}rem`,
+          '--big-w': `${big}rem`,
+          '--tile-h': `${height}rem`,
+          '--glow-delay': `${-index * 5.3}s`,
+        } as CSSProperties
+      }
     >
-      {/* On a phone the cluster drops below the text instead of squeezing it. */}
-      <div
-        className={cx(
-          'flex flex-col gap-4 sm:flex-row',
-          right && 'sm:flex-row-reverse',
-        )}
-      >
-        <div>
+      {images.length > 0 && (
+        <div className="flex max-w-full min-w-0 shrink-0 items-start gap-2">
+          {tile(images[0]!, 'portfolio-tile-small')}
+          {images[1] && tile(images[1], 'portfolio-tile-big')}
+        </div>
+      )}
+      <div className="flex min-w-0 flex-1 flex-col gap-3 sm:self-stretch sm:justify-between">
+        <div className="min-w-0">
           <h2 className="text-lg font-bold text-white">
             <ProjectTitle project={project} />
           </h2>
           {project.description && (
-            <p className="mt-1 text-white/70">{project.description}</p>
+            <p className="mt-1 text-sm text-white/70">{project.description}</p>
           )}
         </div>
-
-        {thumbnails.length > 0 && (
-          // A lone thumbnail gets a narrower cluster, or it letterboxes 2:1.
-          <div
-            className={cx(
-              'flex h-24 w-32 shrink-0 gap-2 sm:ml-auto sm:h-32 lg:h-36',
-              thumbnails.length === 1
-                ? 'sm:w-44 lg:w-48'
-                : 'sm:w-64 lg:w-[19rem]',
-              right ? 'flex-row-reverse self-start' : 'self-end',
-            )}
-          >
-            {tile(
-              thumbnails[0]!,
-              thumbnails.length >= 3 ? 'flex-[1.9]' : 'flex-1',
-            )}
-            {thumbnails.length > 1 && (
-              // On a phone only the lead survives.
-              <div className="hidden flex-1 flex-col gap-2 sm:flex">
-                {thumbnails.slice(1).map((src) => tile(src, 'flex-1'))}
-              </div>
-            )}
-          </div>
-        )}
+        <ProjectLinks links={project.links} />
       </div>
-
-      <ProjectLinks links={project.links} size="lg" />
-    </GlassPanel>
-  );
-}
-
-/**
- * Every other project, as a slim floating panel in the list under the featured
- * cards: small tiles in a row, the words, and the links at the end. No
- * entrance — the fly-in is reserved for the three that lead the page.
- */
-export function ProjectRow({ project }: { project: Project }) {
-  const thumbnails = project.images?.slice(0, 3) ?? [];
-  const tile = useTile();
-
-  return (
-    <GlassPanel className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:gap-5 sm:px-5">
-      {thumbnails.length > 0 && (
-        <div className="flex h-14 shrink-0 gap-1.5">
-          {/* On a phone only the lead survives, as on the cards. */}
-          {thumbnails.map((src, i) =>
-            tile(src, cx('w-[4.5rem]', i > 0 && 'hidden sm:block')),
-          )}
-        </div>
-      )}
-      <div className="min-w-0 flex-1">
-        <h3 className="font-bold text-white">
-          <ProjectTitle project={project} />
-        </h3>
-        {project.description && (
-          <p className="mt-0.5 line-clamp-2 text-sm text-white/70">
-            {project.description}
-          </p>
-        )}
-      </div>
-      <ProjectLinks links={project.links} size="md" />
     </GlassPanel>
   );
 }
@@ -119,50 +82,43 @@ function ProjectTitle({ project }: { project: Project }) {
   const site = project.links?.find((l) => l.kind === 'site');
   if (site && 'href' in site)
     return (
-      <SweepLink href={site.href} target="_blank" rel="noopener noreferrer">
+      <SweepLink href={site.href} {...offsite}>
         {project.title}
       </SweepLink>
     );
   return <>{project.title}</>;
 }
 
-/** Tiles are laid out around this shape, so it's what an image is judged against. */
-const TILE_ASPECT = 4 / 3;
-/** How far from the tile's shape an image may be before cropping it does more
-    harm than letterboxing it. A 3.77:1 wordmark cropped to 4:3 is three letters. */
-const CROP_TOLERANCE = 1.7;
-/** Below this, an asset is a sprite or icon: filling a tile means upscaling. */
+/** Below this, an asset is a sprite or icon: shown at its own size, not blown
+    up to fill the tile. */
 const MIN_NATURAL_PX = 200;
 
 /**
- * A thumbnail tile renderer. Cover vs contain is decided from the file, not
- * the data: these entries carry phone screenshots, wordmarks and 64px sprites,
- * and a single crop rule turns the odd ones into a meaningless slice of their
- * own middle.
+ * A thumbnail tile renderer. Every image keeps its own framing — never
+ * cropped: the tile has a set height and takes the image's width, up to a
+ * cap; past the cap the image is fitted whole inside it. Small sprites sit at
+ * their own size in the middle of the tile.
  */
 function useTile() {
-  const [contained, setContained] = useState<ReadonlySet<string>>(new Set());
-  const onLoad =
-    (src: string) => (e: React.SyntheticEvent<HTMLImageElement>) => {
-      const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
-      if (!w || !h) return;
-      const aspect = w / h;
-      const off =
-        aspect > TILE_ASPECT * CROP_TOLERANCE ||
-        aspect < TILE_ASPECT / CROP_TOLERANCE;
-      if (off || w < MIN_NATURAL_PX || h < MIN_NATURAL_PX) {
-        setContained((set) => new Set(set).add(src));
-      }
-    };
+  const [small, setSmall] = useState<ReadonlySet<string>>(new Set());
+  const onLoad = (src: string) => (e: SyntheticEvent<HTMLImageElement>) => {
+    const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+    if (w && h && (w < MIN_NATURAL_PX || h < MIN_NATURAL_PX))
+      setSmall((set) => new Set(set).add(src));
+  };
 
-  return (src: string, className?: string) => (
-    <figure key={src} className={cx('thumb', className)}>
+  return (src: string, className: string) => (
+    <figure
+      key={src}
+      className={cx(
+        'thumb flex shrink-0 items-center justify-center',
+        className,
+      )}
+    >
       <img
         className={cx(
-          'h-full w-full',
-          // Cropped screenshots hold their top edge, where the interesting
-          // part is; letterboxed ones get a little air.
-          contained.has(src) ? 'object-contain p-1' : 'object-cover object-top',
+          'max-w-full object-contain',
+          small.has(src) ? 'max-h-full p-2' : 'h-full w-auto',
         )}
         src={asset(src)}
         onLoad={onLoad(src)}
@@ -180,61 +136,44 @@ const LABELS = {
   github: 'View source on GitHub',
 } as const;
 
-function ProjectLinks({
-  links,
-  size,
-}: {
-  links: ProjectLink[] | undefined;
-  size: 'md' | 'lg';
-}) {
+function ProjectLinks({ links }: { links: ProjectLink[] | undefined }) {
   if (!links?.length) return null;
   return (
-    <div className="flex shrink-0 gap-1">
+    <div className="flex shrink-0 gap-1 self-end">
       {links.map((link) => (
         <ProjectLinkButton
           key={'to' in link ? link.to : link.href}
           link={link}
-          size={size}
         />
       ))}
     </div>
   );
 }
 
-function ProjectLinkButton({
-  link,
-  size,
-}: {
-  link: ProjectLink;
-  size: 'md' | 'lg';
-}) {
-  const shared = {
-    variant: 'icon' as const,
-    rounded: true,
-    size,
-    'aria-label': LABELS[link.kind],
-  };
-  if (link.kind === 'page') return <PageButton to={link.to} {...shared} />;
+/** Every link button's look; only where it goes and its icon differ. */
+const LINK_BUTTON = { variant: 'icon', rounded: true, size: 'md' } as const;
+
+function ProjectLinkButton({ link }: { link: ProjectLink }) {
+  if (link.kind === 'page') return <PageButton to={link.to} />;
   return (
     <GlowButton
-      {...shared}
+      {...LINK_BUTTON}
+      aria-label={LABELS[link.kind]}
       href={link.href}
-      target="_blank"
-      rel="noopener noreferrer"
+      {...offsite}
       icon={link.kind === 'github' ? <GithubIcon /> : <ExternalLink />}
     />
   );
 }
 
-function PageButton({
-  to,
-  ...props
-}: {
-  to: string;
-  'aria-label': string;
-  variant: 'icon';
-  rounded: boolean;
-  size: 'md' | 'lg';
-}) {
-  return <GlowButton {...props} {...useRouterLink(to)} icon={<ArrowRight />} />;
+/** Its own component so the router hook isn't called conditionally. */
+function PageButton({ to }: { to: string }) {
+  return (
+    <GlowButton
+      {...LINK_BUTTON}
+      aria-label={LABELS.page}
+      {...useRouterLink(to)}
+      icon={<ArrowRight />}
+    />
+  );
 }

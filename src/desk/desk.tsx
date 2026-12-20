@@ -196,7 +196,6 @@ export function Desk({ live }: { live: boolean }) {
               // word would be a stray caption on open photograph. It becomes a
               // glass button instead — dark tone, because out here the ground is
               // the raw photograph — with `blog` and `about` hanging below it.
-              // `about` replaces the hint under the name, hidden out here.
               <NotebookButtons />
             ) : (
               <a

@@ -3,6 +3,7 @@ import { GlassButton } from '@/components/ui/glass-button';
 import { GlassPanel } from '@/components/ui/glass-panel';
 import { Header } from '@/header';
 import { CONTACT_ENDPOINT } from '@/lib/links';
+import { asset } from '@/lib/router';
 import './contact.css';
 
 type Status =
@@ -63,9 +64,17 @@ export function Contact() {
   return (
     <>
       <Header />
-      <main className="mx-auto flex w-full max-w-xl flex-col gap-8 px-5 pb-16">
-        {/* Kelly's words, as she wrote them. */}
-        <GlassPanel className="p-6 sm:p-8">
+      <main className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 pb-16">
+        {/* Kelly's words, as she wrote them, with her photo beside them (above
+            them on phones). */}
+        <GlassPanel className="flex flex-col items-center gap-6 p-6 sm:flex-row sm:p-8">
+          <img
+            src={asset('kelly.jpg')}
+            alt="Cute pic of Kelly"
+            width={853}
+            height={853}
+            className="aspect-square w-full max-w-72 shrink-0 rounded-2xl object-cover ring-1 ring-white/25 sm:w-56 md:w-72"
+          />
           <p className="text-lg leading-relaxed text-white">
             I'm an interdisciplinary designer and engineer currently attending
             OCAD University as a master's student. I specialize in software,

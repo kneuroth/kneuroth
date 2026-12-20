@@ -6,11 +6,10 @@ export const RESEARCH_URL =
   'https://kneuroth.github.io/science-communication-research/';
 
 /** Where the contact form's messages go: FormSubmit's AJAX endpoint, which
-    emails them on (the first one asks Kelly to activate the address). Once
-    activated, FormSubmit gives a random alias for the address — put that in
-    place of the address here so it isn't in the page source. */
+    emails them on. It's addressed by FormSubmit's random alias for Kelly's
+    address, so the address itself isn't in the page source. */
 export const CONTACT_ENDPOINT =
-  'https://formsubmit.co/ajax/kelly.neuroth@outlook.com';
+  'https://formsubmit.co/ajax/48ae7f79feefcda3f98a72cb15c35502';
 
 /** Attributes for a link that leaves the site. */
 export const offsite = {

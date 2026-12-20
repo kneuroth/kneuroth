@@ -6,7 +6,17 @@
   --color-frenchgrey: #bbb9be;
 }
 
-/* No background: the desk photograph, fixed behind every page, is the ground. */
+/* The desk photograph, fixed behind every page, is the ground, so the body has
+   no background. The root gets a dark one anyway: the page scrollbar's track is
+   see-through (.glass-scroll) and sits outside the photograph, so without it
+   the browser's default white shows as a strip down the side — and in the
+   overscroll bounce on phones. color-scheme keeps the browser's own chrome
+   (form controls, a fallback scrollbar) dark too. */
+html {
+  background: rgb(5 7 12);
+  color-scheme: dark;
+}
+
 body {
   margin: 0;
   color: #fff;

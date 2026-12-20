@@ -4,7 +4,7 @@ import { GlassPanel } from '@/components/ui/glass-panel';
 import { GlowButton } from '@/components/ui/glow-button';
 import { cx } from '@/components/ui/kn-utils';
 import { SweepLink } from '@/components/ui/sweep-link';
-import { GithubIcon } from '@/icons';
+import { GithubIcon, OffsiteIcon } from '@/icons';
 import { offsite } from '@/lib/links';
 import { SweepNavLink, asset, useRouterLink } from '@/lib/router';
 import type { Project, ProjectLink } from './projects';
@@ -84,6 +84,7 @@ function ProjectTitle({ project }: { project: Project }) {
     return (
       <SweepLink href={site.href} {...offsite}>
         {project.title}
+        <OffsiteIcon />
       </SweepLink>
     );
   return <>{project.title}</>;

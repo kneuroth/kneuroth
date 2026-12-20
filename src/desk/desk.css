@@ -74,25 +74,6 @@
   letter-spacing: inherit;
 }
 
-/* The name and its hint stack, centred on each other, while the pair still sits
-   on the heading's baseline. */
-.laptop-name-wrap {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.laptop-name-hint {
-  margin-top: 0.3em;
-  font-size: 0.3em;
-  font-weight: 400;
-  letter-spacing: 0.02em;
-  line-height: 1;
-  white-space: nowrap;
-  color: rgb(187 185 190 / 0.7);
-  pointer-events: none;
-}
-
 .laptop-links {
   display: flex;
   flex-direction: column;
@@ -146,12 +127,6 @@
 
 .surface-laptop.is-floating .laptop-hello {
   font-size: 2.2em;
-}
-
-/* Floated, `about` is a glass button of its own, so the hint has nothing left
-   to say. */
-.surface-laptop.is-floating .laptop-name-hint {
-  display: none;
 }
 
 .surface-laptop.is-floating .laptop-links {

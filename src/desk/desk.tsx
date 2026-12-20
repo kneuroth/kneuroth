@@ -5,7 +5,7 @@ import { Link } from 'react-router';
 import { GlassButton } from '@/components/ui/glass-button';
 import '@/components/ui/glass.css';
 import { SweepLink } from '@/components/ui/sweep-link';
-import { GithubIcon } from '@/icons';
+import { GithubIcon, OffsiteIcon } from '@/icons';
 import { RESEARCH_URL, offsite } from '@/lib/links';
 import { SweepNavLink, SweptLabel, asset, useRouterLink } from '@/lib/router';
 import { useDesk } from './desk-state';
@@ -93,20 +93,12 @@ export function Desk({ live }: { live: boolean }) {
                   : 'surface-laptop'
               }
             >
-              {/* The name itself is the way in to `about`. The hint says so,
-                  since a name doesn't look like a button; it's outside the link
-                  (the sweep would paint it as one) and hidden from screen
-                  readers, which already announce the link. */}
+              {/* The name itself is the way in to `about`. */}
               <h2 className="laptop-hello">
                 Hello, I'm{' '}
-                <span className="laptop-name-wrap">
-                  <SweepNavLink to="/about" className="laptop-name">
-                    Kelly
-                  </SweepNavLink>
-                  <span className="laptop-name-hint" aria-hidden="true">
-                    (click for 'about')
-                  </span>
-                </span>
+                <SweepNavLink to="/about" className="laptop-name">
+                  Kelly
+                </SweepNavLink>
               </h2>
               {/* Icons sit beside their links, never inside: the sweep clips
                   its background to the glyphs and would swallow them. */}
@@ -215,6 +207,7 @@ export function Desk({ live }: { live: boolean }) {
                 {...offsite}
               >
                 <SweptLabel className="label-text">research</SweptLabel>
+                <OffsiteIcon />
               </a>
             )}
 
@@ -277,6 +270,7 @@ function NotebookButtons() {
         {...offsite}
       >
         <SweptLabel>research</SweptLabel>
+        <OffsiteIcon />
       </GlassButton>
       <GlassButton
         tone="dark"

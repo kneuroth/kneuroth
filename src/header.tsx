@@ -3,6 +3,7 @@ import { GlassPanel } from '@/components/ui/glass-panel';
 import { GlowButton } from '@/components/ui/glow-button';
 import { cx } from '@/components/ui/kn-utils';
 import { SweepLink } from '@/components/ui/sweep-link';
+import { OffsiteIcon } from '@/icons';
 import { RESEARCH_URL, offsite } from '@/lib/links';
 import { SweepNavLink, useRouterLink } from '@/lib/router';
 
@@ -60,6 +61,7 @@ export function Header({ animateOnLoad = false }: { animateOnLoad?: boolean }) {
                   {...offsite}
                 >
                   {item.label}
+                  <OffsiteIcon />
                 </SweepLink>
               ) : (
                 <SweepNavLink

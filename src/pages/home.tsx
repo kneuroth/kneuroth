@@ -1,6 +1,7 @@
 import { GlassPanel } from '@/components/ui/glass-panel';
 import { SweepLink } from '@/components/ui/sweep-link';
 import { useDesk } from '@/desk/desk-state';
+import { OffsiteIcon } from '@/icons';
 import { RESEARCH_URL, offsite } from '@/lib/links';
 import { SweepNavLink } from '@/lib/router';
 
@@ -28,6 +29,7 @@ export function Home() {
           <SweepNavLink to="/portfolio">My projects</SweepNavLink>
           <SweepLink href={RESEARCH_URL} {...offsite}>
             My research
+            <OffsiteIcon />
           </SweepLink>
           <SweepNavLink to="/about">About me</SweepNavLink>
           <SweepLink

@@ -1,3 +1,19 @@
+import { ExternalLink } from 'lucide-react';
+
+/** The little arrow-out-of-a-box after a link that opens in a new tab. It goes
+    inside the link, after the word. The sweep makes the link's own colour
+    transparent (it clips its fill to the letters), so the icon sets its own
+    --sweep-base rather than inheriting currentColor. */
+export function OffsiteIcon() {
+  return (
+    <ExternalLink
+      aria-hidden="true"
+      strokeWidth={2.25}
+      className="ml-[0.3em] inline-block size-[0.75em] shrink-0 align-[0.05em] text-(--sweep-base)"
+    />
+  );
+}
+
 // Everything else comes from lucide-react. Lucide dropped brand marks, so the
 // one brand glyph the site needs lives here. It takes currentColor like the rest.
 export function GithubIcon(props: React.SVGProps<SVGSVGElement>) {
